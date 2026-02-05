@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>📚 Library Manager</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body {
+            background: linear-gradient(120deg, #e2e2e2 0%, #f7cac9 100%);
+            font-family: 'Segoe UI', Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 790px;
+            margin: 30px auto;
+            background: rgba(242, 242, 255, 0.97);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(80, 46, 90, 0.13);
+            padding: 36px 24px 30px 24px;
+        }
+        h1 {
+            color: #861657;
+            text-align: center;
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin-bottom: 24px;
+            font-size: 2.2em;
+        }
+        .menu {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin-bottom: 28px;
+        }
+        .menu button {
+            background: linear-gradient(120deg, #ecb3d9 60%, #a3cef1 100%);
+            color: #2d133b;
+            border: none;
+            border-radius: 6px;
+            font-size: 1em;
+            font-weight: 500;
+            padding: 12px 17px;
+            box-shadow: 0 2px 9px rgba(140, 51, 140, 0.07);
+            cursor: pointer;
+            transition: transform 0.15s, background 0.17s;
+        }
+        .menu button:hover {
+            background: linear-gradient(120deg, #861657 60%, #e07a5f 100%);
+            color: #fff;
+            transform: translateY(-2px) scale(1.04);
+        }
+        .fancy-section {
+            background: #ffffffdd;
+            border-radius: 10px;
+            box-shadow: 0 1px 8px rgba(190,169,201,0.12);
+            margin-bottom: 18px;
+            padding: 18px 20px;
+            width: 100%;
+            max-width: 430px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        label, input[type="text"], input[type="number"] {
+            display: block;
+            width: 100%;
+            font-size: 1em;
+            color: #861657;
+            margin-bottom: 8px;
+        }
+        input[type="text"], input[type="number"] {
+            border: 1.5px solid #dadada;
+            padding: 8px 7px;
+            border-radius: 5px;
+            transition: border 0.13s;
+        }
+        input[type="text"]:focus, input[type="number"]:focus {
+            outline: none;
+            border: 2px solid #861657;
+        }
+        .action-bar {
+            margin-top: 11px;
+        }
+        .action-bar button {
+            background: #a3cef1;
+            margin-right: 10px;
+            color: #244156;
+            padding: 7px 17px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.11s;
+        }
+        .action-bar button:hover {
+            background: #861657;
+            color: #fff;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            background: #f9e7ef;
+            color: #351348;
+            box-shadow: 0 2px 8px rgba(140,51,140,0.07);
+        }
+        th, td {
+            border: 1px solid #ecb3d9;
+            padding: 9px 7px;
+            text-align: center;
+        }
+        th {
+            background: #ecb3d9;
+            font-weight: bold;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 32px;
+            color: #ad4e99;
+            font-size: 1.15em;
+            letter-spacing: 2px;
+        }
+        .hidden { display: none; }
+        ul {
+            color: #682c63;
+            font-size: 1.08em;
+        }
+        @media (max-width: 500px) {
+            .container {
+                padding: 12px 3px;
+            }
+            th, td { font-size: 0.85em; padding: 5px 2px;}
+            .menu { gap: 6px;}
+            .fancy-section { padding: 8px 3px;}
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <h1>📚 Library Manager</h1>
+    <div class="menu">
+        <button onclick="showAddBook()">Add Book</button>
+        <button onclick="listBooks()">List All Books</button>
+        <button onclick="listBooksSorted()">List Books by Year</button>
+        <button onclick="showSearchByAuthor()">Search by Author</button>
+        <button onclick="showRemoveBook()">Remove Book</button>
+        <button onclick="readingSummary()">Reading Summary</button>
+        <button onclick="showUppercaseTitles()">Show Titles Uppercase</button>
+        <button onclick="saveLibrary()">Save Library</button>
+        <button onclick="loadLibrary()">Load Library</button>
+    </div>
+    
+    <div id="addBookDiv" class="fancy-section hidden">
+        <h3>Add New Book</h3>
+        <label>Title: <input id="title" type="text"></label>
+        <label>Author: <input id="author" type="text"></label>
+        <label>Genre: <input id="genre" type="text"></label>
+        <label>Year: <input id="year" type="number"></label>
+        <label>Status: <input id="status" type="text" placeholder="unread"></label>
+        <div class="action-bar">
+            <button onclick="addBook()">Add</button>
+            <button onclick="hideAll()">Cancel</button>
+        </div>
+    </div>
+    
+    <div id="searchByAuthorDiv" class="fancy-section hidden">
+        <h3>Search by Author</h3>
+        <label>Author Name: <input id="searchAuthor" type="text"></label>
+        <div class="action-bar">
+            <button onclick="searchByAuthor()">Search</button>
+            <button onclick="hideAll()">Cancel</button>
+        </div>
+    </div>
+    
+    <div id="removeBookDiv" class="fancy-section hidden">
+        <h3>Remove Book</h3>
+        <label>Book Title: <input id="removeTitle" type="text"></label>
+        <div class="action-bar">
+            <button onclick="removeBook()">Remove</button>
+            <button onclick="hideAll()">Cancel</button>
+        </div>
+    </div>
+    
+    <div id="output"></div>
+    <div class="footer">
+        MADE BY VARUN 24CSE2057
+    </div>
+</div>
+<script>
+    let library = [];
+
+    function showAddBook() {
+        hideAll();
+        document.getElementById("addBookDiv").classList.remove("hidden");
+    }
+    function showSearchByAuthor() {
+        hideAll();
+        document.getElementById("searchByAuthorDiv").classList.remove("hidden");
+    }
+    function showRemoveBook() {
+        hideAll();
+        document.getElementById("removeBookDiv").classList.remove("hidden");
+    }
+    function hideAll() {
+        document.getElementById("addBookDiv").classList.add("hidden");
+        document.getElementById("searchByAuthorDiv").classList.add("hidden");
+        document.getElementById("removeBookDiv").classList.add("hidden");
+        document.getElementById("output").innerHTML = "";
+    }
+
+    function addBook() {
+        const title = document.getElementById("title").value.trim();
+        const author = document.getElementById("author").value.trim();
+        const genre = document.getElementById("genre").value.trim();
+        const year = parseInt(document.getElementById("year").value, 10);
+        const status = (document.getElementById("status").value || "unread").trim().toLowerCase();
+        if (title && author && genre && year) {
+            library.push({ title, author, genre, year, status });
+            document.getElementById("output").innerHTML = `<div class="fancy-section"><p style="color:#176600">✔️ Added "<strong>${title}</strong>" by <i>${author}</i> to your library.</p></div>`;
+        } else {
+            document.getElementById("output").innerHTML = `<div class="fancy-section"><p style="color:#b22727">⚠️ Please fill all fields.</p></div>`;
+        }
+        hideAll();
+    }
+
+    function listBooks() {
+        displayBooks(library);
+    }
+
+    function listBooksSorted() {
+        let sorted = [...library].sort((a, b) => a.year - b.year);
+        displayBooks(sorted);
+    }
+
+    function displayBooks(books) {
+        if (books.length === 0) {
+            document.getElementById("output").innerHTML = `<div class="fancy-section"><p>📚 Library is empty.</p></div>`;
+            return;
+        }
+        let html = "<div class='fancy-section'><table><tr><th>#</th><th>Title</th><th>Author</th><th>Genre</th><th>Year</th><th>Status</th></tr>";
+        books.forEach((b, i) => {
+            html += `<tr><td>${i + 1}</td><td>${b.title}</td><td>${b.author}</td><td>${b.genre}</td><td>${b.year}</td><td>${b.status}</td></tr>`;
+        });
+        html += "</table></div>";
+        document.getElementById("output").innerHTML = html;
+    }
+
+    function searchByAuthor() {
+        const author = document.getElementById("searchAuthor").value.trim().toLowerCase();
+        let results = library.filter(b => b.author.toLowerCase().includes(author));
+        displayBooks(results);
+    }
+
+    function removeBook() {
+        const title = document.getElementById("removeTitle").value.trim().toLowerCase();
+        let before = library.length;
+        library = library.filter(b => b.title.toLowerCase() !== title);
+        let after = library.length;
+        document.getElementById("output").innerHTML = (after < before) ?
+            `<div class="fancy-section"><p style="color:#176600">Removed "<strong>${title}</strong>" from your library.</p></div>` :
+            `<div class="fancy-section"><p style="color:#ad4e99">Book "<strong>${title}</strong>" not found in library.</p></div>`;
+        hideAll();
+    }
+
+    function readingSummary() {
+        if (library.length === 0) {
+            document.getElementById("output").innerHTML = `<div class="fancy-section"><p>📚 Library is empty. No reading progress to display.</p></div>`;
+            return;
+        }
+        let readCount = library.filter(b => b.status === "read").length;
+        let unreadCount = library.length - readCount;
+        let readPercent = (readCount / library.length * 100).toFixed(2);
+        let unreadPercent = (unreadCount / library.length * 100).toFixed(2);
+        document.getElementById("output").innerHTML =
+            `<div class="fancy-section"><p style="color:#176600;">Read: <strong>${readCount}</strong> books (${readPercent}%)<br>` +
+            `<span style="color:#c97e2b">Unread: <strong>${unreadCount}</strong> books (${unreadPercent}%)</span></p></div>`;
+    }
+
+    function showUppercaseTitles() {
+        if (library.length === 0) {
+            document.getElementById("output").innerHTML = `<div class="fancy-section"><p>📚 Library is empty.</p></div>`;
+            return;
+        }
+        let html = "<div class='fancy-section'><ul>";
+        library.forEach(b => { html += `<li>${b.title.toUpperCase()}</li>`; });
+        html += "</ul></div>";
+        document.getElementById("output").innerHTML = html;
+    }
+
+    function saveLibrary() {
+        let data = JSON.stringify(library);
+        let blob = new Blob([data], {type: "application/json"});
+        let link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = "mybooks.json";
+        link.click();
+    }
+
+    function loadLibrary() {
+        let input = document.createElement("input");
+        input.type = "file";
+        input.accept = "application/json";
+        input.onchange = e => {
+            let file = e.target.files[0];
+            if (!file) return;
+            let reader = new FileReader();
+            reader.onload = e => {
+                library = JSON.parse(e.target.result);
+                document.getElementById("output").innerHTML = `<div class="fancy-section"><p style="color: #176600;">Library loaded.</p></div>`;
+            };
+            reader.readAsText(file);
+        };
+        input.click();
+    }
+</script>
+</body>
+</html>
